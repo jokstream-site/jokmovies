@@ -14,6 +14,9 @@ Responsive movie, series and anime discovery website.
 - VidSrc latest movie and TV feeds, paginated on demand, refreshed every five minutes while a visitor has the page open.
 - Subtitle language selection for VidSrc, and optional external HTTPS VTT/SRT URL for VidSrc / HTTPS VTT for VidLink as supported by their documentation.
 - VidSrc player progress events are saved locally and used to resume playback.
+- VidSrc custom controls (play/pause, ±10-second seek, mute/unmute, playback rate, fullscreen) are enabled after the player reports its first playback event.
+- A transparent interaction shield is activated only after VidSrc playback has begun; the initial player interaction remains available so visitors can start a movie or episode. The shield is removed when the player/source is re-created or the modal is closed.
+- Control commands use the documented VidSrc `postMessage({ player: true, action })` interface and are sent only to the expected `https://vidsrc.sh` origin. VidLink remains on its own native controls.
 - Anime playback uses VidLink's MAL-based endpoint. The app queries Jikan for candidate MAL IDs and requires a user choice if more than one match is returned. Sub/Dub and fallback are supported.
 
 ## Existing TMDB Worker
