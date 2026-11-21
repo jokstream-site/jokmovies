@@ -11,6 +11,19 @@
 @media(max-width:900px){.sidebar{display:none}.main{margin:0;padding:0 17px 100px}.topbar{height:68px}.hero{min-height:370px}.cards{grid-auto-columns:140px}.bottom-nav{position:fixed;z-index:30;bottom:0;left:0;right:0;display:flex;justify-content:space-around;padding:9px 5px calc(9px + env(safe-area-inset-bottom));background:#0b0812ed;border-top:1px solid var(--line);backdrop-filter:blur(18px)}.bottom-nav button{border:0;background:none;color:#bcb3c9;display:grid;justify-items:center;gap:3px;font-size:10px}.bottom-nav button span{font-size:19px}.bottom-nav button.active{color:#d8b4fe}.grid{grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:11px}.hero:before{background:linear-gradient(90deg,#09070fe8,#09070f65),linear-gradient(0deg,#09070ff0,transparent 70%)}}
 @media(max-width:520px){.main{padding-left:12px;padding-right:12px}.hero{min-height:340px;border-radius:18px}.hero-content{padding:22px}.hero p{font-size:13px}.toolbar .select{max-width:112px;padding:9px 8px;font-size:12px}.cards{grid-auto-columns:126px;gap:10px}.section-head h2{font-size:18px}.modal{padding:7px}.dialog{margin:1vh auto;border-radius:14px}.detail-hero{min-height:310px;padding:20px}.detail-body{padding:16px}.player-head{align-items:flex-start;flex-direction:column}.player-stage{aspect-ratio:16/9;max-height:none}.episode img{width:100px}}
 [dir=rtl] .sidebar{inset:0 0 0 auto;border-right:0;border-left:1px solid var(--line)}[dir=rtl] .main{margin-left:0;margin-right:218px}[dir=rtl] .nav button{text-align:right}[dir=rtl] .search{padding:13px 44px 13px 18px}[dir=rtl] .search-icon{left:auto;right:17px}[dir=rtl] .hero:before{background:linear-gradient(270deg,#09070ff2 0%,#09070fbf 40%,#09070f15 100%),linear-gradient(0deg,#09070ff0,transparent 70%)}@media(max-width:900px){[dir=rtl] .main{margin:0}}
+
+/* JOK NOIR custom VidSrc controls and post-start interaction shield */
+.player-stage{position:relative}
+.player-shield{position:absolute;inset:0;z-index:3;background:transparent;display:none;touch-action:manipulation}
+.player-shield.active{display:block}
+.player-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 16px;background:#100d17;border-top:1px solid var(--line)}
+.player-controls[hidden]{display:none!important}
+.player-controls button,.player-controls select{border:1px solid #a78bfa55;border-radius:20px;background:#1b1525;color:#f8f5ff;padding:8px 13px}
+.player-controls button:hover{background:#342447}
+.player-controls .control-primary{background:#8b5cf6;color:#10091b;font-weight:800;border:0}
+.player-control-status{margin-left:auto;color:#bdb2ca;font-size:12px}
+@media(max-width:520px){.player-controls{gap:6px;padding:10px}.player-controls button,.player-controls select{padding:8px 10px;font-size:12px}.player-control-status{width:100%;margin-left:0}}
+
 </style>
 </head>
 <body>
@@ -36,7 +49,17 @@
 <nav class="bottom-nav" id="bottomNav"><button class="active" data-view="home"><span>⌂</span><b data-i18n="home">Home</b></button><button data-view="movie"><span>▣</span><b data-i18n="movies">Movies</b></button><button data-view="tv"><span>▤</span><b data-i18n="series">Series</b></button><button data-view="trending"><span>✦</span><b data-i18n="trending">Trending</b></button><button data-view="top"><span>★</span><b data-i18n="top">Top</b></button></nav>
 </div>
 <div class="modal" id="detailsModal" role="dialog" aria-modal="true" aria-label="Title details"><div class="dialog"><button class="close" id="closeDetails" aria-label="Close">✕</button><div class="detail-hero" id="detailHero"><div class="detail-copy"><h2 id="detailTitle"></h2><div class="hero-meta" id="detailMeta"></div><p id="detailOverview"></p><button class="btn btn-primary" id="detailPlay">▶ Watch full title</button><button class="btn" id="detailTrailer" hidden>▶ Watch trailer</button></div></div><div class="detail-body"><div id="trailerBox" hidden></div><h3 data-i18n="cast">Cast</h3><div class="cast-list" id="castList"></div><section id="seasonSection" hidden><h3 data-i18n="episodes">Seasons & episodes</h3><select class="field" id="seasonSelect"></select><div class="season-list" id="episodesList"></div></section><h3 data-i18n="similar">You may also like</h3><div class="cards" id="similarRow"></div></div></div></div>
-<div class="modal" id="playerModal" role="dialog" aria-modal="true" aria-label="Video player"><div class="dialog player-dialog"><div class="player-head"><b id="playerTitle">JOK Player</b><div class="player-actions"><button class="player-server active" data-player="vidsrc">VidSrc</button><button class="player-server" data-player="vidlink">VidLink</button><select class="field" id="playerSubtitle" aria-label="Subtitle language"><option value="en">English subtitles</option><option value="ar">Arabic subtitles</option><option value="fr">French subtitles</option><option value="es">Spanish subtitles</option><option value="de">German subtitles</option></select><select class="field" id="animeMode" aria-label="Anime audio"><option value="sub">Anime Sub</option><option value="dub">Anime Dub</option></select><select class="field" id="animeMatch" aria-label="Choose anime match" hidden></select><input class="field" id="customSubtitle" type="url" placeholder="External VTT subtitle URL (VidLink)" aria-label="External subtitle URL"><button class="close" id="closePlayer" aria-label="Close player">✕</button></div></div><div class="player-stage" id="playerStage"><div class="player-placeholder" id="playerPlaceholder">Choose a title to start playback.</div></div><p class="player-note" id="playerNote">The embedded player is provided by an external service. Availability and playback controls depend on that service.</p></div></div>
+<div class="modal" id="playerModal" role="dialog" aria-modal="true" aria-label="Video player"><div class="dialog player-dialog"><div class="player-head"><b id="playerTitle">JOK Player</b><div class="player-actions"><button class="player-server active" data-player="vidsrc">VidSrc</button><button class="player-server" data-player="vidlink">VidLink</button><select class="field" id="playerSubtitle" aria-label="Subtitle language"><option value="en">English subtitles</option><option value="ar">Arabic subtitles</option><option value="fr">French subtitles</option><option value="es">Spanish subtitles</option><option value="de">German subtitles</option></select><select class="field" id="animeMode" aria-label="Anime audio"><option value="sub">Anime Sub</option><option value="dub">Anime Dub</option></select><select class="field" id="animeMatch" aria-label="Choose anime match" hidden></select><input class="field" id="customSubtitle" type="url" placeholder="External VTT subtitle URL (VidLink)" aria-label="External subtitle URL"><button class="close" id="closePlayer" aria-label="Close player">✕</button></div></div><div class="player-stage" id="playerStage"><div class="player-placeholder" id="playerPlaceholder">Choose a title to start playback.</div><div class="player-shield" id="playerShield" aria-hidden="true"></div></div>
+<div class="player-controls" id="playerControls" hidden aria-label="JOK NOIR playback controls">
+  <button type="button" class="control-primary" id="controlPlayPause">▶ Play</button>
+  <button type="button" id="controlBack" title="Back 10 seconds">↶ 10s</button>
+  <button type="button" id="controlForward" title="Forward 10 seconds">10s ↷</button>
+  <button type="button" id="controlMute">Mute</button>
+  <select id="controlRate" aria-label="Playback speed"><option value="1">1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="1.75">1.75×</option><option value="2">2×</option><option value="0.75">0.75×</option><option value="0.5">0.5×</option></select>
+  <button type="button" id="controlFullscreen">Fullscreen</button>
+  <span class="player-control-status" id="controlStatus" aria-live="polite">Tap play in the player to begin.</span>
+</div>
+<p class="player-note" id="playerNote">The embedded player is provided by an external service. Availability and playback controls depend on that service.</p></div></div>
 <script>
 "use strict";
 /* JOK NOIR: $ selects one element; $$ returns an array of matching elements. */
@@ -206,6 +229,37 @@ function playerUrl(provider,item,type,episode){
   return base+id+"?primaryColor=a78bfa&title=true&autoplay=false";
 }
 let currentProvider="vidsrc";
+let vidsrcPlayerReady=false;
+let vidsrcPlayerStatus="idle";
+let vidsrcMuted=false;
+function resetPlayerControls(){
+  vidsrcPlayerReady=false;vidsrcPlayerStatus="idle";vidsrcMuted=false;
+  const shield=$("#playerShield"),controls=$("#playerControls");
+  if(shield)shield.classList.remove("active");
+  if(controls)controls.hidden=currentProvider!=="vidsrc";
+  const status=$("#controlStatus");if(status)status.textContent="Tap play in the player to begin.";
+  const play=$("#controlPlayPause");if(play)play.textContent="▶ Play";
+  const mute=$("#controlMute");if(mute)mute.textContent="Mute";
+  const rate=$("#controlRate");if(rate)rate.value="1";
+}
+function sendVidSrcCommand(action,value){
+  const frame=$("#playerStage iframe");
+  if(currentProvider!=="vidsrc"||!vidsrcPlayerReady||!frame||!frame.contentWindow)return false;
+  const message={player:true,action};
+  if(value!==undefined)message.value=value;
+  frame.contentWindow.postMessage(message,"https://vidsrc.sh");
+  return true;
+}
+function syncVidSrcControls(status){
+  if(status)vidsrcPlayerStatus=status;
+  const controls=$("#playerControls"),shield=$("#playerShield"),play=$("#controlPlayPause"),label=$("#controlStatus");
+  if(!controls||currentProvider!=="vidsrc")return;
+  controls.hidden=false;
+  if(vidsrcPlayerReady)shield.classList.add("active");
+  play.textContent=vidsrcPlayerStatus==="playing"?"Ⅱ Pause":"▶ Play";
+  label.textContent=vidsrcPlayerStatus==="playing"?"Playing · JOK NOIR controls active":vidsrcPlayerStatus==="paused"?"Paused · JOK NOIR controls active":"Player ready";
+}
+
 async function checkPlayerAvailability(){
   const note=$("#playerNote");if(!activeItem)return;
   const type=activeType==="anime"?"tv":activeType;const id=activeItem.id;
@@ -221,7 +275,7 @@ function openPlayer(item,type,episode){
 }
 function activatePlayer(provider){
   if(activeType==="anime"&&provider==="vidsrc")provider="vidlink";
-  currentProvider=provider;$("[data-player]").forEach(b=>b.classList.toggle("active",b.dataset.player===provider));
+  currentProvider=provider;resetPlayerControls();$("[data-player]").forEach(b=>b.classList.toggle("active",b.dataset.player===provider));
   const stage=$("#playerStage");$$("iframe",stage).forEach(f=>f.remove());
   let url=playerUrl(provider,activeItem,activeType,activeEpisode);
   if(provider==="vidsrc"&&url){url+=(url.includes("?")?"&":"?")+"ds_lang="+encodeURIComponent($("#playerSubtitle").value||"en");const saved=localStorage.getItem("jok.progress."+activeItem.id);if(saved&&Number(saved)>30)url+="&startAt="+encodeURIComponent(Math.floor(Number(saved)));const customSub=$("#customSubtitle").value.trim();if(customSub&&/^https:\/\//i.test(customSub))url+="&sub_url="+encodeURIComponent(customSub)+"&sub_label=External&sub_lang="+encodeURIComponent($("#playerSubtitle").value||"en");}
@@ -234,7 +288,7 @@ function activatePlayer(provider){
   stage.append(frame);
   $("#playerNote").textContent=t("playerInfo");
 }
-function closePlayer(){const stage=$("#playerStage");$$("iframe",stage).forEach(f=>{f.src="about:blank";f.remove()});$("#playerModal").classList.remove("open");$("#playerPlaceholder").hidden=false;if(lastFocused&&lastFocused.focus)lastFocused.focus()}
+function closePlayer(){resetPlayerControls();const stage=$("#playerStage");$$("iframe",stage).forEach(f=>{f.src="about:blank";f.remove()});$("#playerModal").classList.remove("open");$("#playerPlaceholder").hidden=false;if(lastFocused&&lastFocused.focus)lastFocused.focus()}
 function closeDetails(){ $("#detailsModal").classList.remove("open");if(lastFocused&&lastFocused.focus)lastFocused.focus()}
 function doSearch(query,append){
   if(!query||query.length<2){showView("homeView");return}
@@ -283,14 +337,31 @@ function bindEvents(){
   $("#animeMatch").addEventListener("change",e=>{activeMalId=e.target.value||null;activatePlayer("vidlink")});
   $("#detailsModal").addEventListener("click",e=>{if(e.target.id==="detailsModal")closeDetails()});
   $("#playerModal").addEventListener("click",e=>{if(e.target.id==="playerModal")closePlayer()});
-  $$("[data-player]").forEach(b=>b.addEventListener("click",()=>activatePlayer(b.dataset.player)));
+
+  $("#controlPlayPause").addEventListener("click",()=>sendVidSrcCommand(vidsrcPlayerStatus==="playing"?"pause":"play"));
+  $("#controlBack").addEventListener("click",()=>sendVidSrcCommand("seek-10"));
+  $("#controlForward").addEventListener("click",()=>sendVidSrcCommand("seek+10"));
+  $("#controlMute").addEventListener("click",()=>{const next=!vidsrcMuted;if(sendVidSrcCommand(next?"mute":"unmute")){vidsrcMuted=next;$("#controlMute").textContent=next?"Unmute":"Mute"}});
+  $("#controlRate").addEventListener("change",e=>sendVidSrcCommand("rate",Number(e.target.value)));
+  $("#controlFullscreen").addEventListener("click",async()=>{const frame=$("#playerStage iframe");if(!frame)return;try{if(frame.requestFullscreen)await frame.requestFullscreen();else if(frame.webkitRequestFullscreen)frame.webkitRequestFullscreen();}catch(e){$("#controlStatus").textContent="Fullscreen is unavailable in this browser."}});
+  $("#playerShield").addEventListener("click",e=>{e.preventDefault();e.stopPropagation()});
+
+  $("[data-player]").forEach(b=>b.addEventListener("click",()=>activatePlayer(b.dataset.player)));
   document.addEventListener("keydown",e=>{if(e.key==="Escape"){if($("#playerModal").classList.contains("open"))closePlayer();else if($("#detailsModal").classList.contains("open"))closeDetails()}});
 }
 window.addEventListener("message",event=>{
   if(event.origin!=="https://vidsrc.sh")return;
   const frame=$("#playerStage iframe");if(!frame||event.source!==frame.contentWindow)return;
   const payload=event.data;if(!payload||payload.type!=="PLAYER_EVENT"||!payload.data)return;
-  const data=payload.data;const id=(data.player_info&&(data.player_info.tmdb||data.player_info.imdb))||activeItem?.id;
+  const data=payload.data;
+  if(currentProvider==="vidsrc"&&["playing","paused","seeked","completed"].includes(data.player_status)){
+    if(data.player_status==="playing"||data.player_status==="paused"||data.player_status==="seeked"){
+      vidsrcPlayerReady=true;syncVidSrcControls(data.player_status);
+    }else if(data.player_status==="completed"){
+      vidsrcPlayerStatus="completed";syncVidSrcControls("completed");
+    }
+  }
+  const id=(data.player_info&&(data.player_info.tmdb||data.player_info.imdb))||activeItem?.id;
   if(!id)return;
   if(["playing","paused","seeked"].includes(data.player_status)&&Number.isFinite(Number(data.player_progress))){
     try{localStorage.setItem("jok.progress."+id,String(Math.max(0,Number(data.player_progress))))}catch(e){}
